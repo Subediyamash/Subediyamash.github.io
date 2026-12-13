@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bike-share analytics lakehouse | Yamash Subedi</title>
+  <meta name="description" content="An end-to-end lakehouse on Citi Bike's NYC trip data: AWS S3, Fivetran, Databricks, dbt, GitHub Actions and a Lakeview dashboard. Case study by Yamash Subedi.">
+  <meta property="og:title" content="Bike-share analytics lakehouse">
+  <meta property="og:description" content="11 million Citi Bike trips from S3 to a tested star schema in Databricks and a live dashboard.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://yamashsubedi.com/assets/img/bikeshare-dashboard.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Schibsted+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../index.html">Yamash Subedi</a>
+    <nav class="nav" aria-label="Main">
+      <a href="../index.html" aria-current="page">Projects</a>
+      <a href="../../about/index.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <section class="page-intro project-head">
+    <a class="back" href="../index.html">All projects</a>
+    <h1>Bike-share analytics lakehouse</h1>
+    <p class="lede">An end-to-end data platform on Citi Bike's public NYC trip data: raw files from a public S3 bucket become a tested, documented star schema in Databricks, with an interactive dashboard on top.</p>
+    <div class="links">
+      <a class="button primary" href="#dashboard">See the dashboard</a>
+      <a class="button secondary" href="https://github.com/Subediyamash/bikeshare-lakehouse">View the code on GitHub</a>
+    </div>
+  </section>
+
+  <dl class="stats" aria-label="Project in numbers">
+    <div><dt>Trips loaded and modelled</dt><dd>11.05M</dd></div>
+    <div><dt>Months of data, Jan–Apr 2025</dt><dd>4</dd></div>
+    <div><dt>Stations in the dimension</dt><dd>2,317</dd></div>
+    <div><dt>Tools in the chain, S3 to BI</dt><dd>6</dd></div>
+  </dl>
+
+  <section class="block" aria-labelledby="problem-title">
+    <h2 id="problem-title">The goal</h2>
+    <div class="prose">
+      <p>Build the whole chain an analytics engineering team runs, with the tools they actually use: ingestion, sync, transformation, testing, CI/CD and BI. Citi Bike's trip data is public, free and needs no auth, and four consecutive months keep the schema consistent across the whole window.</p>
+      <p>This isn't a run-one-script project. It's a chain of managed services (AWS, Fivetran, Databricks, dbt and GitHub Actions), so most of the work is in wiring them together securely and making each hand-off testable.</p>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="arch-title">
+    <h2 id="arch-title">How it works</h2>
+
+    <ol class="flow" aria-label="Pipeline">
+      <li><div class="step"><strong>Citi Bike S3</strong><span>public trip files</span></div></li>
+      <li><div class="step"><strong>AWS S3</strong><span>private landing bucket</span></div></li>
+      <li><div class="step"><strong>Fivetran</strong><span>S3 connector</span></div></li>
+      <li><div class="step"><strong>Databricks bronze</strong><span>Unity Catalog</span></div></li>
+      <li><div class="step"><strong>dbt</strong><span>staging → intermediate → gold</span></div></li>
+      <li><div class="step"><strong>Lakeview</strong><span>the dashboard</span></div></li>
+    </ol>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Stage</th><th scope="col">Tool</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>Ingestion</td><td>AWS S3, IAM</td><td>Copies trip files server-side from the public bucket into a private landing bucket, using a scoped role instead of admin credentials.</td></tr>
+          <tr><td>Sync</td><td>Fivetran</td><td>Watches the landing bucket and syncs it into a bronze schema in Databricks, with schema auto-detection and no hand-written ingestion code.</td></tr>
+          <tr><td>Staging</td><td>dbt</td><td>Cleans, casts and renames trips. Stations are derived from the trips, since Citi Bike ships no stations file.</td></tr>
+          <tr><td>Intermediate</td><td>dbt</td><td>Joins trips to stations, works out duration and flags anomalies.</td></tr>
+          <tr><td>Gold</td><td>dbt</td><td>A star schema: incremental <code>fct_trips</code> (unique on <code>ride_id</code>), <code>dim_stations</code> and <code>dim_dates</code>.</td></tr>
+          <tr><td>CI/CD</td><td>GitHub Actions</td><td>Every push to <code>main</code> runs <code>dbt run</code> and <code>dbt test</code> against the live Databricks warehouse.</td></tr>
+          <tr><td>BI</td><td>Databricks Lakeview</td><td>A dashboard on the gold layer, driven by a single date-range filter.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="decisions-title">
+    <h2 id="decisions-title">Decisions worth explaining</h2>
+    <div class="decisions">
+      <div>
+        <h3>Flag anomalies, don't drop them</h3>
+        <p>Trips over 24 hours or with a missing station get <code>is_anomalous</code> instead of being excluded. The people using the data decide whether to include them, not the transformation layer.</p>
+      </div>
+      <div>
+        <h3>Least-privilege IAM, kept separate</h3>
+        <p>The ingestion role has a read-only policy scoped to the source files by name pattern and a write-only policy scoped to one prefix. Fivetran uses its own cross-account role, gated by an external ID to prevent the "confused deputy" problem.</p>
+      </div>
+      <div>
+        <h3>Left joins, so nothing vanishes</h3>
+        <p>Trips join to stations with a left join. An unmatched station stays visible and gets flagged, instead of the trip quietly disappearing from every count.</p>
+      </div>
+      <div>
+        <h3>No credentials in the repo</h3>
+        <p>The Databricks host, HTTP path and token are injected at runtime from GitHub encrypted secrets through <code>env_var()</code> in <code>profiles.yml</code>, both in CI and locally.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="quality-title">
+    <h2 id="quality-title">Testing and documentation</h2>
+    <div class="prose">
+      <p>dbt tests check uniqueness, referential integrity between the fact and its dimensions, and business logic: a singular test makes sure a trip over 24 hours never goes unflagged. <code>dbt docs</code> generates a browsable lineage graph from bronze through staging, intermediate and gold.</p>
+      <p>Each phase has its own write-up in the repo (ingestion, transformation, CI/CD and dashboard) covering the reasoning, the dead ends and the trade-offs, not just the end state.</p>
+    </div>
+  </section>
+
+  <section class="block" id="dashboard" aria-labelledby="dashboard-title">
+    <div class="dashboard-head">
+      <h2 id="dashboard-title">The dashboard</h2>
+      <a class="button secondary" href="https://dbc-7efe52e7-b403.cloud.databricks.com/dashboardsv3/01f18c521b6e17e39cb7f1c4c28666ae/published?o=7474652219843926">Open the live dashboard</a>
+    </div>
+
+    <figure class="shot">
+      <a href="https://dbc-7efe52e7-b403.cloud.databricks.com/dashboardsv3/01f18c521b6e17e39cb7f1c4c28666ae/published?o=7474652219843926">
+        <img src="../../assets/img/bikeshare-dashboard.png" width="1379" height="722" loading="lazy"
+             alt="Lakeview dashboard: KPI cards for 5.51 million total trips, a highest day of 174,260 and a lowest of 43,600; daily trip volume coloured by weekend; top 10 stations by starts and ends; a day-by-hour heatmap with weekday peaks at 8am and 5 to 6pm; and the daily anomaly rate.">
+      </a>
+      <figcaption>The range pictured covers 5.51 million trips. Weekday commute peaks at about 8am and 5–6pm show up clearly in the heatmap.</figcaption>
+    </figure>
+
+    <div class="decisions">
+      <div>
+        <h3>KPI cards</h3>
+        <p>Total trips, highest and lowest daily trips, all reacting to the selected range.</p>
+      </div>
+      <div>
+        <h3>Trip volume by day</h3>
+        <p>A daily trend coloured weekend vs. weekday, so the weekly rhythm of ridership is obvious at a glance.</p>
+      </div>
+      <div>
+        <h3>Top 10 stations</h3>
+        <p>Start vs. end volume per station, re-ranked for whatever range is selected rather than a fixed top 10 in SQL.</p>
+      </div>
+      <div>
+        <h3>Daily anomaly rate</h3>
+        <p>Brings the <code>is_anomalous</code> flag into the BI layer, so data quality is something anyone looking at the dashboard can see.</p>
+      </div>
+    </div>
+    <p class="note-small">Trip data from <a href="https://citibikenyc.com/system-data">Citi Bike System Data</a>.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Yamash Subedi</span>
+    <nav aria-label="Elsewhere">
+      <a href="https://www.linkedin.com/in/yamashsubedi">LinkedIn</a>
+      <a href="https://github.com/Subediyamash">GitHub</a>
+      <a href="mailto:subedijyamash@gmail.com">Email</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
