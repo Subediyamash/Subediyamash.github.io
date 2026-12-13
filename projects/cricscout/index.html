@@ -33,7 +33,7 @@
     <p class="lede">A tested ELT pipeline that turns every ball of the Nepal Premier League, Nepal's T20Is and ODIs, and Nepal's domestic cricket into player profiles a scout can read at a glance.</p>
     <div class="links">
       <a class="button primary" href="#dashboard">Open the dashboard</a>
-      <a class="button secondary" href="https://github.com/Subediyamash/Cric-Dashboard">View the code on GitHub</a>
+      <a class="button secondary" href="mailto:subedijyamash@gmail.com?subject=CricScout%20code%20walkthrough">Code walkthrough on request</a>
     </div>
   </section>
 
@@ -117,22 +117,15 @@
   <section class="block" id="dashboard" aria-labelledby="dashboard-title">
     <div class="dashboard-head">
       <h2 id="dashboard-title">The dashboard</h2>
-      <!-- TODO: once deployed, replace href with the Streamlit app URL and remove hidden -->
-      <a class="button secondary" href="#" hidden>Open in a new tab</a>
+      <a class="button secondary" href="https://cricscout.streamlit.app/?page=Player+finder&amp;comp=NPL" target="_blank" rel="noopener">Open full screen</a>
     </div>
 
-    <!--
-      TODO: after deploying to Streamlit Community Cloud, replace the placeholder <div> with:
-        <iframe src="https://YOUR-APP.streamlit.app/?embed=true" title="CricScout dashboard" loading="lazy"></iframe>
-      Free Streamlit apps sleep after a few days without visitors. Adding a screenshot above the iframe
-      (assets/img/cricscout.png) means visitors always see something, even while the app wakes up.
-    -->
+    <!-- Hosted on Streamlit Community Cloud from the Cric-Dashboard repo (main, dashboard/app.py).
+         ?embed=true hides Streamlit's own toolbar and footer inside the frame. -->
     <div class="dashboard">
-      <div class="dashboard-empty">
-        <p>The live dashboard is being deployed and will appear here.<br>
-        Until then, run it locally from the <a href="https://github.com/Subediyamash/Cric-Dashboard">repository</a>.</p>
-      </div>
+      <iframe src="https://cricscout.streamlit.app/?embed=true&amp;page=Player+finder&amp;comp=NPL" title="CricScout dashboard" loading="lazy" allow="clipboard-write"></iframe>
     </div>
+    <p class="note-small">Free Streamlit apps sleep when no one has visited for a while. If you see a "wake up" button, click it and give it about 30 seconds.</p>
     <p class="note-small">Match data from <a href="https://cricsheet.org">Cricsheet</a> (ODC-BY). Domestic T20 scoring from <a href="https://www.cricnepal.com">cricnepal.com</a>. Player details from Wikidata, Wikipedia, the cricketdata R package and CricketData.org.</p>
   </section>
 </main>

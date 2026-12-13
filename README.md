@@ -38,4 +38,4 @@ in about a minute.
   `CNAME` to `subediyamash.github.io`.
 
 The CricScout dashboard is hosted separately on Streamlit Community Cloud from
-[Cric-Dashboard](https://github.com/Subediyamash/Cric-Dashboard) and embedded with an iframe.
+the private `Cric-Dashboard` repo and embedded with an iframe.
