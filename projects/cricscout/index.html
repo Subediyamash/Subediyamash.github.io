@@ -5,9 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CricScout: Nepal cricket scouting | Yamash Subedi</title>
   <meta name="description" content="CricScout: a tested dlt, DuckDB and dbt pipeline that turns ball-by-ball Nepal cricket data into a live scouting dashboard. Case study by Yamash Subedi.">
+  <link rel="canonical" href="https://yamashsubedi.com/projects/cricscout/">
+  <meta property="og:site_name" content="Yamash Subedi">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://yamashsubedi.com/projects/cricscout/">
   <meta property="og:title" content="CricScout: Nepal cricket scouting">
   <meta property="og:description" content="Ball-by-ball cricket data to tested dbt models and a self-refreshing scouting dashboard.">
-  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://yamashsubedi.com/assets/img/og-cricscout.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="CricScout: Nepal cricket scouting">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CricScout: Nepal cricket scouting">
+  <meta name="twitter:description" content="Ball-by-ball cricket data to tested dbt models and a self-refreshing scouting dashboard.">
+  <meta name="twitter:image" content="https://yamashsubedi.com/assets/img/og-cricscout.jpg">
+  <meta name="theme-color" content="#2E6A4E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Schibsted+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -38,19 +50,21 @@
   </section>
 
   <dl class="stats" aria-label="Project in numbers">
-    <div><dt>Deliveries modelled</dt><dd>217,716</dd></div>
-    <div><dt>Matches, 2014–2026</dt><dd>581</dd></div>
-    <div><dt>Players profiled</dt><dd>1,357</dd></div>
-    <div><dt>dbt tests on every build</dt><dd>139</dd></div>
-    <div><dt>Documented data rules</dt><dd>56</dd></div>
+    <div><dt>Deliveries modelled</dt><dd>244,788</dd></div>
+    <div><dt>Matches, 2014–2026</dt><dd>671</dd></div>
+    <div><dt>Players profiled</dt><dd>1,428</dd></div>
+    <div><dt>dbt tests on every build</dt><dd>145</dd></div>
+    <div><dt>Documented data rules</dt><dd>67</dd></div>
   </dl>
+  <p class="note-small">Figures as of 19 December 2026. The data itself refreshes every morning.</p>
 
   <section class="block" aria-labelledby="problem-title">
     <h2 id="problem-title">The problem</h2>
     <div class="prose">
       <p>Nepal's cricket is growing fast, but there's no public tool for judging its players. Raw numbers don't travel well either: a strike rate of 140 means little until you know how it compares with the rest of the league.</p>
       <p>I wanted a scouting view built only on public data, that profiles each player against the league, and that stays up to date without anyone at a laptop.</p>
-      <p>It now covers five competitions, kept separate so T20 and 50-over cricket are never mixed: 95 NPL matches, 136 T20Is, 116 ODIs, 218 domestic one-day matches (every Prime Minister Cup since 2017) and 16 domestic T20s.</p>
+      <p>It now covers five competitions, kept separate so T20 and 50-over cricket are never mixed: 95 NPL matches, 136 T20Is, 132 ODIs, 218 domestic one-day matches (every Prime Minister Cup since 2017) and 90 domestic T20s.</p>
+      <p>A scout can search for a player to fit a role, read his profile against the league, compare up to four candidates side by side (phase by phase, against pace and spin or right- and left-handers, their last ten innings and how they fared against each other), and see who is in or out of form: the form tracker sets each player's last few innings against everything he did before.</p>
     </div>
   </section>
 
@@ -65,7 +79,7 @@
       <li><div class="step"><strong>dlt</strong><span>lossless load, natural keys</span></div></li>
       <li><div class="step"><strong>DuckDB</strong><span>one local file</span></div></li>
       <li><div class="step"><strong>dbt</strong><span>staging → rules → marts</span></div></li>
-      <li><div class="step"><strong>Parquet</strong><span>~2 MB, committed</span></div></li>
+      <li><div class="step"><strong>Parquet</strong><span>~3 MB, committed</span></div></li>
       <li><div class="step"><strong>Streamlit</strong><span>the dashboard</span></div></li>
     </ol>
 
@@ -121,12 +135,37 @@
     </div>
 
     <!-- Hosted on Streamlit Community Cloud from the Cric-Dashboard repo (main, dashboard/app.py).
-         ?embed=true hides Streamlit's own toolbar and footer inside the frame. -->
-    <div class="dashboard">
-      <iframe src="https://cricscout.streamlit.app/?embed=true&amp;page=Player+finder&amp;comp=NPL" title="CricScout dashboard" loading="lazy" allow="clipboard-write"></iframe>
+         A screenshot is shown first and the live app loads only on request: the page never shows a sleeping or
+         failed app, Safari's blocked third-party cookies don't matter until then, and the page loads fast.
+         On narrow screens the button opens the app full screen instead of in the frame. -->
+    <div class="dashboard" id="dashboard-frame">
+      <figure class="dash-poster">
+        <img src="../../assets/img/cricscout-dashboard.jpg" width="1440" height="855"
+             alt="CricScout's Player finder: NPL 2026/27 batters ranked by fit, with filters for role, batting hand, bowling style and team, and a header showing the latest match date.">
+        <div class="dash-cta">
+          <button type="button" class="button primary" id="load-dashboard">Load the live dashboard</button>
+        </div>
+      </figure>
     </div>
-    <p class="note-small">Free Streamlit apps sleep when no one has visited for a while. If you see a "wake up" button, click it and give it about 30 seconds.</p>
-    <p class="note-small">Match data from <a href="https://cricsheet.org">Cricsheet</a> (ODC-BY). Domestic T20 scoring from <a href="https://www.cricnepal.com">cricnepal.com</a>. Player details from Wikidata, Wikipedia, the cricketdata R package and CricketData.org.</p>
+    <p class="note-small">The live dashboard runs on Streamlit's free tier. If it shows a "wake up" button, click it and give it about 30 seconds.</p>
+    <script>
+      // Swap the screenshot for the live app on request; phones get the full-screen app in a new tab.
+      var narrow = window.matchMedia("(max-width: 700px)");
+      var loadBtn = document.getElementById("load-dashboard");
+      if (narrow.matches) { loadBtn.textContent = "Open the live dashboard"; }
+      loadBtn.addEventListener("click", function () {
+        var full = "https://cricscout.streamlit.app/?page=Player+finder&comp=NPL";
+        if (narrow.matches) { window.open(full, "_blank", "noopener"); return; }
+        var frame = document.createElement("iframe");
+        frame.src = "https://cricscout.streamlit.app/?embed=true&page=Player+finder&comp=NPL";
+        frame.title = "CricScout dashboard";
+        frame.allow = "clipboard-write";
+        var box = document.getElementById("dashboard-frame");
+        box.replaceChildren(frame);
+        frame.focus();
+      });
+    </script>
+    <p class="note-small">Match data from <a href="https://cricsheet.org">Cricsheet</a> (ODC-BY). Domestic scoring from <a href="https://www.cricnepal.com">cricnepal.com</a> and <a href="https://www.espncricinfo.com">ESPNcricinfo</a>. Player details from Wikidata, Wikipedia, the cricketdata R package and CricketData.org.</p>
   </section>
 </main>
 
