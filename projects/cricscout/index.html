@@ -42,7 +42,7 @@
   <section class="page-intro project-head">
     <a class="back" href="../index.html">All projects</a>
     <h1>CricScout: data-based cricket scouting for Nepal</h1>
-    <p class="lede">A tested ELT pipeline that turns every ball of the Nepal Premier League, Nepal's T20Is and ODIs, and Nepal's domestic cricket into player profiles a scout can read at a glance.</p>
+    <p class="lede">A tested ELT pipeline that turns every ball of the Nepal Premier League, Nepal's T20Is and ODIs, and Nepal's domestic cricket into player reports and match plans a scout can read at a glance.</p>
     <div class="links">
       <a class="button primary" href="#dashboard">Open the dashboard</a>
       <a class="button secondary" href="mailto:subedijyamash@gmail.com?subject=CricScout%20code%20walkthrough">Code walkthrough on request</a>
@@ -52,9 +52,9 @@
   <dl class="stats" aria-label="Project in numbers">
     <div><dt>Deliveries modelled</dt><dd>259,288</dd></div>
     <div><dt>Matches, 2014–2026</dt><dd>714</dd></div>
-    <div><dt>Players profiled</dt><dd>1,443</dd></div>
-    <div><dt>dbt tests on every build</dt><dd>145</dd></div>
-    <div><dt>Documented data rules</dt><dd>71</dd></div>
+    <div><dt>Players profiled</dt><dd>1,411</dd></div>
+    <div><dt>dbt tests on every build</dt><dd>165</dd></div>
+    <div><dt>Documented data rules</dt><dd>79</dd></div>
   </dl>
   <p class="note-small">Figures as of 25 December 2026. The data itself refreshes every morning.</p>
 
@@ -63,8 +63,8 @@
     <div class="prose">
       <p>Nepal's cricket is growing fast, but there's no public tool for judging its players. Raw numbers don't travel well either: a strike rate of 140 means little until you know how it compares with the rest of the league.</p>
       <p>I wanted a scouting view built only on public data, that profiles each player against the league, and that stays up to date without anyone at a laptop.</p>
-      <p>It now covers five competitions, kept separate so T20 and 50-over cricket are never mixed: 95 NPL matches, 136 T20Is, 132 ODIs, 218 domestic one-day matches (every Prime Minister Cup since 2017) and 90 domestic T20s.</p>
-      <p>A scout can search for a player to fit a role, read his profile against the league, compare up to four candidates side by side (phase by phase, against pace and spin or right- and left-handers, their last ten innings and how they fared against each other), and see who is in or out of form: the form tracker sets each player's last few innings against everything he did before.</p>
+      <p>It now covers five competitions, kept separate so T20 and 50-over cricket are never mixed: 95 NPL matches, 136 T20Is, 140 ODIs, 234 domestic one-day matches (every Prime Minister Cup since 2017) and 109 domestic T20s.</p>
+      <p>A scout can find players to fit a role, print a one-page report on any of them, and compare up to four side by side. For a team, the opponent plan shows where to attack each batter and bowler, and squad gaps shows where the team wins and loses runs against the rest of the competition, phase by phase, and who could help.</p>
     </div>
   </section>
 
@@ -79,7 +79,7 @@
       <li><div class="step"><strong>dlt</strong><span>lossless load, natural keys</span></div></li>
       <li><div class="step"><strong>DuckDB</strong><span>one local file</span></div></li>
       <li><div class="step"><strong>dbt</strong><span>staging → rules → marts</span></div></li>
-      <li><div class="step"><strong>Parquet</strong><span>~3 MB, committed</span></div></li>
+      <li><div class="step"><strong>Parquet</strong><span>~5 MB, committed</span></div></li>
       <li><div class="step"><strong>Streamlit</strong><span>the dashboard</span></div></li>
     </ol>
 
@@ -102,8 +102,8 @@
     <h2 id="decisions-title">Decisions worth explaining</h2>
     <div class="decisions">
       <div>
-        <h3>Percentiles first, raw numbers second</h3>
-        <p>Every profile is built on league percentiles, shown as a pizza chart with the raw value beside each slice. Minimum-ball thresholds stop a short cameo from topping a list.</p>
+        <h3>No claim without evidence</h3>
+        <p>A strength or weakness is named only when the data is at least 80% sure of it. I checked the rule on past seasons: about 7 in 10 of those claims still held the next year, against 6 in 10 for plain percentiles.</p>
       </div>
       <div>
         <h3>Fail loudly, never silently</h3>
@@ -123,7 +123,7 @@
   <section class="block" aria-labelledby="quality-title">
     <h2 id="quality-title">Keeping the numbers honest</h2>
     <div class="prose">
-      <p>Besides key, not-null and accepted-values tests on every model, singular dbt tests guard the cricket itself: every mart adds back up to ball-level totals, spot-checked matches agree with their published scorecards, no innings goes over 120 legal balls, and every catch credits exactly one fielder.</p>
+      <p>Besides key, not-null and accepted-values tests on every model, singular dbt tests guard the cricket itself: every mart adds back up to ball-level totals, spot-checked matches agree with their published scorecards, no innings goes over its limit (120 legal balls in a T20, 300 in a one-day match), and every catch credits exactly one fielder.</p>
       <p>A GitHub Action runs the whole chain every morning, Nepal time: fetch new matches, load, <code>dbt build</code>, export, then open every dashboard page in a headless smoke test. It commits to <code>main</code> only if every step passed, and the dashboard redeploys from that commit. CI runs the same pipeline on every pull request.</p>
     </div>
   </section>
@@ -131,7 +131,7 @@
   <section class="block" id="dashboard" aria-labelledby="dashboard-title">
     <div class="dashboard-head">
       <h2 id="dashboard-title">The dashboard</h2>
-      <a class="button secondary" href="https://cricscout.streamlit.app/?page=Player+finder&amp;comp=NPL" target="_blank" rel="noopener">Open full screen</a>
+      <a class="button secondary" href="https://cricscout.streamlit.app/" target="_blank" rel="noopener">Open full screen</a>
     </div>
 
     <!-- Hosted on Streamlit Community Cloud from the Cric-Dashboard repo (main, dashboard/app.py).
@@ -141,7 +141,7 @@
     <div class="dashboard" id="dashboard-frame">
       <figure class="dash-poster">
         <img src="../../assets/img/cricscout-dashboard.jpg" width="1440" height="855"
-             alt="CricScout's Player finder: NPL 2026/27 batters ranked by fit, with filters for role, batting hand, bowling style and team, and a header showing the latest match date.">
+             alt="CricScout's home page: buttons to find a player, prepare for an opponent or browse matches, above the latest results.">
         <div class="dash-cta">
           <button type="button" class="button primary" id="load-dashboard">Load the live dashboard</button>
         </div>
@@ -154,10 +154,10 @@
       var loadBtn = document.getElementById("load-dashboard");
       if (narrow.matches) { loadBtn.textContent = "Open the live dashboard"; }
       loadBtn.addEventListener("click", function () {
-        var full = "https://cricscout.streamlit.app/?page=Player+finder&comp=NPL";
+        var full = "https://cricscout.streamlit.app/";
         if (narrow.matches) { window.open(full, "_blank", "noopener"); return; }
         var frame = document.createElement("iframe");
-        frame.src = "https://cricscout.streamlit.app/?embed=true&page=Player+finder&comp=NPL";
+        frame.src = "https://cricscout.streamlit.app/?embed=true";
         frame.title = "CricScout dashboard";
         frame.allow = "clipboard-write";
         var box = document.getElementById("dashboard-frame");
