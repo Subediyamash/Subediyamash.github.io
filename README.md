@@ -7,7 +7,7 @@ Personal portfolio site. Plain HTML and CSS, no build step, served by GitHub Pag
 ```
 index.html                  homepage: intro + featured projects
 projects/index.html         all projects
-projects/cricscout/         CricScout case study + embedded dashboard
+projects/cricscout/         CricScout case study + link to scout.yamashsubedi.com
 projects/bikeshare-lakehouse/  Bike-share case study + dashboard screenshot
 about/index.html            about, skills, contact
 404.html                    GitHub Pages serves this for any missing path
@@ -37,5 +37,5 @@ in about a minute.
 - DNS lives at IONOS: four `A` and four `AAAA` records on `@` pointing to GitHub Pages, and `www` as a
   `CNAME` to `subediyamash.github.io`.
 
-The CricScout dashboard is hosted separately on Streamlit Community Cloud from
-the private `Cric-Dashboard` repo and embedded with an iframe.
+CricScout itself is separate: https://scout.yamashsubedi.com is a static site on Cloudflare Pages (IONOS `CNAME`
+`scout`), and the full app runs on Streamlit Community Cloud. Both are deployed from the private `Cric-Dashboard` repo.
