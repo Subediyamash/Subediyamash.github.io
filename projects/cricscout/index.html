@@ -44,7 +44,7 @@
     <h1>CricScout: data-based cricket scouting for Nepal</h1>
     <p class="lede">A tested ELT pipeline that turns every ball of the Nepal Premier League, Nepal's T20Is and ODIs, and Nepal's domestic cricket into player reports and match plans a scout can read at a glance.</p>
     <div class="links">
-      <a class="button primary" href="#dashboard">Open the dashboard</a>
+      <a class="button primary" href="https://scout.yamashsubedi.com">Open CricScout</a>
       <a class="button secondary" href="mailto:subedijyamash@gmail.com?subject=CricScout%20code%20walkthrough">Code walkthrough on request</a>
     </div>
   </section>
@@ -80,7 +80,7 @@
       <li><div class="step"><strong>DuckDB</strong><span>one local file</span></div></li>
       <li><div class="step"><strong>dbt</strong><span>staging → rules → marts</span></div></li>
       <li><div class="step"><strong>Parquet</strong><span>~5 MB, committed</span></div></li>
-      <li><div class="step"><strong>Streamlit</strong><span>the dashboard</span></div></li>
+      <li><div class="step"><strong>Website</strong><span>static pages + Streamlit app</span></div></li>
     </ol>
 
     <div class="table-wrap">
@@ -92,7 +92,8 @@
           <tr><td>Staging</td><td>dbt views</td><td>One-to-one with raw tables: rename, cast, normalise team names.</td></tr>
           <tr><td>Intermediate</td><td>dbt views</td><td>Every cricket rule: legal balls, phases, dismissals, keepers, fielding credit, captains, DRS.</td></tr>
           <tr><td>Marts</td><td>dbt tables</td><td>What the dashboard reads. Aggregation only, reconciled back to ball level by tests.</td></tr>
-          <tr><td>Dashboard</td><td>Streamlit, Altair</td><td>Reads the exported marts, so it runs the same way locally and hosted.</td></tr>
+          <tr><td>Website</td><td>Python, Cloudflare Pages</td><td>A finished page per player and team, rebuilt after each data refresh. Opens instantly and never sleeps.</td></tr>
+          <tr><td>Full app</td><td>Streamlit, Altair</td><td>Rankings by role and style, and one season at a time. The website is built from its functions, so both show the same figures.</td></tr>
         </tbody>
       </table>
     </div>
@@ -130,41 +131,16 @@
 
   <section class="block" id="dashboard" aria-labelledby="dashboard-title">
     <div class="dashboard-head">
-      <h2 id="dashboard-title">The dashboard</h2>
-      <a class="button secondary" href="https://cricscout.streamlit.app/" target="_blank" rel="noopener">Open full screen</a>
+      <h2 id="dashboard-title">See it live</h2>
+      <a class="button primary" href="https://scout.yamashsubedi.com">Open scout.yamashsubedi.com</a>
     </div>
-
-    <!-- Hosted on Streamlit Community Cloud from the Cric-Dashboard repo (main, dashboard/app.py).
-         A screenshot is shown first and the live app loads only on request: the page never shows a sleeping or
-         failed app, Safari's blocked third-party cookies don't matter until then, and the page loads fast.
-         On narrow screens the button opens the app full screen instead of in the frame. -->
-    <div class="dashboard" id="dashboard-frame">
-      <figure class="dash-poster">
-        <img src="../../assets/img/cricscout-dashboard.jpg" width="1440" height="855"
-             alt="CricScout's home page: buttons to find a player, prepare for an opponent or browse matches, above the latest results.">
-        <div class="dash-cta">
-          <button type="button" class="button primary" id="load-dashboard">Load the live dashboard</button>
-        </div>
-      </figure>
-    </div>
-    <p class="note-small">The live dashboard runs on Streamlit's free tier. If it shows a "wake up" button, click it and give it about 30 seconds.</p>
-    <script>
-      // Swap the screenshot for the live app on request; phones get the full-screen app in a new tab.
-      var narrow = window.matchMedia("(max-width: 700px)");
-      var loadBtn = document.getElementById("load-dashboard");
-      if (narrow.matches) { loadBtn.textContent = "Open the live dashboard"; }
-      loadBtn.addEventListener("click", function () {
-        var full = "https://cricscout.streamlit.app/";
-        if (narrow.matches) { window.open(full, "_blank", "noopener"); return; }
-        var frame = document.createElement("iframe");
-        frame.src = "https://cricscout.streamlit.app/?embed=true";
-        frame.title = "CricScout dashboard";
-        frame.allow = "clipboard-write";
-        var box = document.getElementById("dashboard-frame");
-        box.replaceChildren(frame);
-        frame.focus();
-      });
-    </script>
+    <figure class="shot">
+      <a href="https://scout.yamashsubedi.com">
+        <img src="../../assets/img/cricscout-dashboard.jpg" width="1440" height="855" loading="lazy"
+             alt="The CricScout website: a search box for any player or team, beside a chart of every ranked batter by strike rate and average.">
+      </a>
+    </figure>
+    <p class="note-small">The website has a page for every player, team and match, plus records. Overseas players' figures cover only matches against Nepal or played in Nepal. The <a href="https://cricscout.streamlit.app/">full app</a> adds rankings by role and season filters. It runs on a free tier: if it shows a "wake up" button, click it and give it about 30 seconds.</p>
     <p class="note-small">Match data from <a href="https://cricsheet.org">Cricsheet</a> (ODC-BY). Domestic scoring from <a href="https://www.cricnepal.com">cricnepal.com</a> and <a href="https://www.espncricinfo.com">ESPNcricinfo</a>. Player details from Wikidata, Wikipedia, the cricketdata R package and CricketData.org.</p>
   </section>
 </main>
